@@ -1,0 +1,432 @@
+import type {
+  Lead,
+  Student,
+  BatchSummary,
+  BatchFeedback,
+  Project,
+} from '@/types';
+
+// ---- Helpers ----
+const now = new Date('2026-08-11T09:00:00Z');
+const iso = (daysAgo: number) =>
+  new Date(now.getTime() - daysAgo * 86400000).toISOString();
+
+const grad = [
+  'from-blue-500 to-cyan-400',
+  'from-emerald-500 to-teal-400',
+  'from-amber-500 to-orange-400',
+  'from-rose-500 to-pink-400',
+  'from-violet-500 to-indigo-400',
+  'from-sky-500 to-blue-400',
+  'from-lime-500 to-emerald-400',
+  'from-fuchsia-500 to-purple-400',
+  'from-orange-500 to-red-400',
+  'from-teal-500 to-cyan-400',
+];
+
+// ---- Students (10) ----
+function mkProjects(
+  mini1: Project['status'],
+  mini1Score: number | undefined,
+  mini2: Project['status'],
+  mini2Score: number | undefined,
+  major: Project['status'],
+  majorScore: number | undefined = undefined,
+): Project[] {
+  return [
+    { id: 'p-m1', name: 'REST API — CRUD Mastery', type: 'mini', status: mini1, score: mini1Score },
+    { id: 'p-m2', name: 'Auth & RBAC Module', type: 'mini', status: mini2, score: mini2Score },
+    { id: 'p-mj', name: 'Capstone — EdTech LMS', type: 'major', status: major, score: majorScore },
+  ];
+}
+
+function computeOverall(
+  attended: number, totalClasses: number,
+  practicals: number, totalPracticals: number,
+  projects: Project[],
+): number {
+  const attendance = (attended / totalClasses) * 100;
+  const practical = (practicals / totalPracticals) * 100;
+  let projScore = 0;
+  projects.forEach((p) => {
+    const weight = p.type === 'major' ? 2 : 1;
+    if (p.status === 'Reviewed') projScore += (p.score ?? 0) * weight;
+    else if (p.status === 'Submitted') projScore += 75 * weight;
+    else if (p.status === 'In Progress') projScore += 40 * weight;
+  });
+  const projMax = projects.reduce((s, p) => s + (p.type === 'major' ? 200 : 100), 0);
+  const projectPct = (projScore / projMax) * 100;
+  return Math.round(attendance * 0.3 + practical * 0.2 + projectPct * 0.5);
+}
+
+export const SEED_STUDENTS: Student[] = [
+  {
+    id: 'stu-001',
+    name: 'Aarav Mehta',
+    email: 'aarav.mehta@p2edu.in',
+    phone: '+91 98200 11223',
+    batch: 'Batch 2024-A',
+    course: 'Full-Stack Web Development',
+    avatarColor: grad[0],
+    initials: 'AM',
+    totalClasses: 40,
+    classesAttended: 38,
+    totalPracticals: 16,
+    practicalsCompleted: 15,
+    projects: mkProjects('Reviewed', 92, 'Reviewed', 88, 'Submitted'),
+    mentor: 'Priya Nair',
+    enrollmentDate: iso(180),
+    overallProgress: 0,
+  },
+  {
+    id: 'stu-002',
+    name: 'Diya Sharma',
+    email: 'diya.sharma@p2edu.in',
+    phone: '+91 98300 44556',
+    batch: 'Batch 2024-A',
+    course: 'Full-Stack Web Development',
+    avatarColor: grad[1],
+    initials: 'DS',
+    totalClasses: 40,
+    classesAttended: 36,
+    totalPracticals: 16,
+    practicalsCompleted: 14,
+    projects: mkProjects('Reviewed', 85, 'In Progress', undefined, 'In Progress'),
+    mentor: 'Priya Nair',
+    enrollmentDate: iso(180),
+    overallProgress: 0,
+  },
+  {
+    id: 'stu-003',
+    name: 'Kabir Reddy',
+    email: 'kabir.reddy@p2edu.in',
+    phone: '+91 98400 77889',
+    batch: 'Batch 2024-A',
+    course: 'Full-Stack Web Development',
+    avatarColor: grad[2],
+    initials: 'KR',
+    totalClasses: 40,
+    classesAttended: 32,
+    totalPracticals: 16,
+    practicalsCompleted: 10,
+    projects: mkProjects('Reviewed', 70, 'Not Started', undefined, 'Not Started'),
+    mentor: 'Priya Nair',
+    enrollmentDate: iso(178),
+    overallProgress: 0,
+  },
+  {
+    id: 'stu-004',
+    name: 'Ananya Iyer',
+    email: 'ananya.iyer@p2edu.in',
+    phone: '+91 98500 22110',
+    batch: 'Batch 2024-B',
+    course: 'Data Science & ML',
+    avatarColor: grad[3],
+    initials: 'AI',
+    totalClasses: 36,
+    classesAttended: 35,
+    totalPracticals: 14,
+    practicalsCompleted: 14,
+    projects: mkProjects('Reviewed', 95, 'Reviewed', 90, 'Reviewed', 94),
+    mentor: 'Rahul Verma',
+    enrollmentDate: iso(120),
+    overallProgress: 0,
+  },
+  {
+    id: 'stu-005',
+    name: 'Vihaan Gupta',
+    email: 'vihaan.gupta@p2edu.in',
+    phone: '+91 98600 33442',
+    batch: 'Batch 2024-B',
+    course: 'Data Science & ML',
+    avatarColor: grad[4],
+    initials: 'VG',
+    totalClasses: 36,
+    classesAttended: 30,
+    totalPracticals: 14,
+    practicalsCompleted: 11,
+    projects: mkProjects('Reviewed', 78, 'In Progress', undefined, 'In Progress'),
+    mentor: 'Rahul Verma',
+    enrollmentDate: iso(118),
+    overallProgress: 0,
+  },
+  {
+    id: 'stu-006',
+    name: 'Ishaan Patel',
+    email: 'ishaan.patel@p2edu.in',
+    phone: '+91 98700 55663',
+    batch: 'Batch 2024-B',
+    course: 'Data Science & ML',
+    avatarColor: grad[5],
+    initials: 'IP',
+    totalClasses: 36,
+    classesAttended: 28,
+    totalPracticals: 14,
+    practicalsCompleted: 8,
+    projects: mkProjects('Submitted', undefined, 'Not Started', undefined, 'Not Started'),
+    mentor: 'Rahul Verma',
+    enrollmentDate: iso(116),
+    overallProgress: 0,
+  },
+  {
+    id: 'stu-007',
+    name: 'Saanvi Joshi',
+    email: 'saanvi.joshi@p2edu.in',
+    phone: '+91 98800 88775',
+    batch: 'Batch 2024-C',
+    course: 'Cloud & DevOps',
+    avatarColor: grad[6],
+    initials: 'SJ',
+    totalClasses: 32,
+    classesAttended: 31,
+    totalPracticals: 12,
+    practicalsCompleted: 12,
+    projects: mkProjects('Reviewed', 89, 'Reviewed', 82, 'In Progress'),
+    mentor: 'Arjun Kapoor',
+    enrollmentDate: iso(70),
+    overallProgress: 0,
+  },
+  {
+    id: 'stu-008',
+    name: 'Advait Nair',
+    email: 'advait.nair@p2edu.in',
+    phone: '+91 98900 11993',
+    batch: 'Batch 2024-C',
+    course: 'Cloud & DevOps',
+    avatarColor: grad[7],
+    initials: 'AN',
+    totalClasses: 32,
+    classesAttended: 27,
+    totalPracticals: 12,
+    practicalsCompleted: 9,
+    projects: mkProjects('Reviewed', 72, 'In Progress', undefined, 'Not Started'),
+    mentor: 'Arjun Kapoor',
+    enrollmentDate: iso(68),
+    overallProgress: 0,
+  },
+  {
+    id: 'stu-009',
+    name: 'Myra Kulkarni',
+    email: 'myra.kulkarni@p2edu.in',
+    phone: '+91 99000 44221',
+    batch: 'Batch 2024-C',
+    course: 'Cloud & DevOps',
+    avatarColor: grad[8],
+    initials: 'MK',
+    totalClasses: 32,
+    classesAttended: 22,
+    totalPracticals: 12,
+    practicalsCompleted: 6,
+    projects: mkProjects('Not Started', undefined, 'Not Started', undefined, 'Not Started'),
+    mentor: 'Arjun Kapoor',
+    enrollmentDate: iso(65),
+    overallProgress: 0,
+  },
+  {
+    id: 'stu-010',
+    name: 'Reyansh Deshpande',
+    email: 'reyansh.d@p2edu.in',
+    phone: '+91 99100 66334',
+    batch: 'Batch 2024-A',
+    course: 'Full-Stack Web Development',
+    avatarColor: grad[9],
+    initials: 'RD',
+    totalClasses: 40,
+    classesAttended: 39,
+    totalPracticals: 16,
+    practicalsCompleted: 16,
+    projects: mkProjects('Reviewed', 98, 'Reviewed', 96, 'Reviewed', 97),
+    mentor: 'Priya Nair',
+    enrollmentDate: iso(182),
+    overallProgress: 0,
+  },
+];
+
+// compute overall progress
+SEED_STUDENTS.forEach((s) => {
+  s.overallProgress = computeOverall(
+    s.classesAttended, s.totalClasses,
+    s.practicalsCompleted, s.totalPracticals,
+    s.projects,
+  );
+});
+
+// ---- Leads (6) ----
+export const SEED_LEADS: Lead[] = [
+  {
+    id: 'lead-001',
+    name: 'Nikhil Rao',
+    email: 'nikhil.rao@gmail.com',
+    phone: '+91 99200 10001',
+    status: 'New',
+    courseInterest: ['Full-Stack Web Development', 'UI/UX'],
+    source: 'Website Form',
+    followUps: [],
+    assignedTo: 'Priya Nair',
+    createdAt: iso(2),
+    updatedAt: iso(2),
+    value: 45000,
+  },
+  {
+    id: 'lead-002',
+    name: 'Pooja Desai',
+    email: 'pooja.desai@gmail.com',
+    phone: '+91 99200 20002',
+    status: 'New',
+    courseInterest: ['Data Science & ML'],
+    source: 'Instagram Ad',
+    followUps: [],
+    assignedTo: 'Rahul Verma',
+    createdAt: iso(4),
+    updatedAt: iso(4),
+    value: 52000,
+  },
+  {
+    id: 'lead-003',
+    name: 'Karan Malhotra',
+    email: 'karan.m@outlook.com',
+    phone: '+91 99200 30003',
+    status: 'Contacted',
+    courseInterest: ['Cloud & DevOps'],
+    source: 'Referral',
+    followUps: [
+      { id: 'fu-1', note: 'Called — interested but wants weekend batch. Sent syllabus.', author: 'Arjun Kapoor', date: iso(1) },
+    ],
+    assignedTo: 'Arjun Kapoor',
+    createdAt: iso(6),
+    updatedAt: iso(1),
+    value: 48000,
+  },
+  {
+    id: 'lead-004',
+    name: 'Sneha Kulkarni',
+    email: 'sneha.k@gmail.com',
+    phone: '+91 99200 40004',
+    status: 'Qualified',
+    courseInterest: ['Full-Stack Web Development', 'Data Science & ML'],
+    source: 'LinkedIn',
+    followUps: [
+      { id: 'fu-2', note: 'Has 2 YOE in frontend, wants to upskill to full-stack.', author: 'Priya Nair', date: iso(3) },
+      { id: 'fu-3', note: 'Budget confirmed. Ready for demo.', author: 'Priya Nair', date: iso(1) },
+    ],
+    assignedTo: 'Priya Nair',
+    createdAt: iso(9),
+    updatedAt: iso(1),
+    value: 50000,
+  },
+  {
+    id: 'lead-005',
+    name: 'Rohit Singh',
+    email: 'rohit.singh@gmail.com',
+    phone: '+91 99200 50005',
+    status: 'Demo Scheduled',
+    courseInterest: ['Data Science & ML'],
+    source: 'Google Ads',
+    followUps: [
+      { id: 'fu-4', note: 'Demo scheduled for Aug 14, 4 PM IST.', author: 'Rahul Verma', date: iso(2) },
+      { id: 'fu-5', note: 'Sent calendar invite + prep material.', author: 'Rahul Verma', date: iso(1) },
+    ],
+    assignedTo: 'Rahul Verma',
+    createdAt: iso(12),
+    updatedAt: iso(1),
+    value: 52000,
+  },
+  {
+    id: 'lead-006',
+    name: 'Aishwarya Menon',
+    email: 'aishwarya.m@gmail.com',
+    phone: '+91 99200 60006',
+    status: 'Enrolled',
+    courseInterest: ['Cloud & DevOps', 'DevOps Advanced'],
+    source: 'Referral',
+    followUps: [
+      { id: 'fu-6', note: 'Enrolled in Batch 2024-C. Fees paid in full.', author: 'Arjun Kapoor', date: iso(5) },
+      { id: 'fu-7', note: 'Onboarding kit sent. Starts Monday.', author: 'Arjun Kapoor', date: iso(3) },
+    ],
+    assignedTo: 'Arjun Kapoor',
+    createdAt: iso(20),
+    updatedAt: iso(3),
+    value: 48000,
+  },
+];
+
+// ---- Batch Feedback ----
+const categories = [
+  'Course Content',
+  'Instructor Quality',
+  'Practical Sessions',
+  'Project Support',
+  'Learning Material',
+  'Overall Experience',
+];
+
+function mkFeedback(
+  batch: string,
+  scores: number[],
+  trends: ('up' | 'down' | 'flat')[],
+  highlights: string[][],
+  responses: number,
+): BatchFeedback[] {
+  return categories.map((cat, i) => ({
+    id: `${batch}-fb-${i}`,
+    batch,
+    category: cat,
+    score: scores[i],
+    responses,
+    trend: trends[i],
+    highlights: highlights[i],
+  }));
+}
+
+export const SEED_BATCHES: BatchSummary[] = [
+  {
+    batch: 'Batch 2024-A',
+    course: 'Full-Stack Web Development',
+    studentCount: 12,
+    startDate: iso(180),
+    endDate: iso(20),
+    status: 'Completed',
+    categories,
+    nps: 62,
+    satisfaction: 86,
+    feedback: mkFeedback(
+      'Batch 2024-A',
+      [4.6, 4.7, 4.3, 4.2, 4.5, 4.4],
+      ['up', 'up', 'flat', 'up', 'flat', 'up'],
+      [
+        ['Well-structured curriculum', 'Loved the React module'],
+        ['Priya is an excellent mentor', 'Doubt sessions were very helpful'],
+        ['Practicals felt rushed towards the end', 'More lab time would help'],
+        ['Capstone project guidance was great', 'Wanted more code reviews'],
+        ['Notes were comprehensive', 'Videos sometimes lagged'],
+        ['Would recommend to friends', 'Great learning experience overall'],
+      ],
+      11,
+    ),
+  },
+  {
+    batch: 'Batch 2024-B',
+    course: 'Data Science & ML',
+    studentCount: 10,
+    startDate: iso(120),
+    endDate: iso(-20),
+    status: 'Active',
+    categories,
+    nps: 54,
+    satisfaction: 79,
+    feedback: mkFeedback(
+      'Batch 2024-B',
+      [4.4, 4.5, 4.0, 4.6, 4.2, 4.1],
+      ['up', 'flat', 'down', 'up', 'down', 'flat'],
+      [
+        ['Good depth in ML fundamentals', 'Pandas module was rushed'],
+        ['Rahul explains complex topics well', 'Sometimes too fast-paced'],
+        ['Need more hands-on datasets', 'GPU access was limited'],
+        ['Excellent project mentorship', 'Loved the Kaggle competition'],
+        ['Notebook examples were helpful', 'Slides need updating'],
+        ['Enjoying the course so far', 'Wish there were guest lectures'],
+      ],
+      9,
+    ),
+  },
+];
